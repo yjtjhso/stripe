@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: stripe
+
+  datasource:
+    url: jdbc:postgresql://neondb_owner:npg_eBZ2mE3AaxHD@ep-green-band-bixhjd72.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+    driver-class-name: org.postgresql.Driver
+#    username: neondb_owner
+#    password: npg_eBZ2mE3AaxHD
+    hikari:
+      # 给连接池更长的等待时间，容纳 Neon 冷启动
+      connection-timeout: 30000
+      # 可选：初始化失败时不立即阻止应用启动，便于首次冷启动
+      initialization-fail-timeout: -1
+      # 连接空闲 5 分钟后回收（与 Neon 挂起时间大致对齐）
+      idle-timeout: 30000
+      # 连接最大存活时间设短一些，避免长期持有已失效的连接
+      max-lifetime: 1800000
+
+server:
+  port: 9200
+
+
+stripe:
+  api-key: sk_test_51UmPbNBONI6Ikdc1SrXohvTxlUWnDfTesgXxK90hVktDVGRNYKv6yNuyuNeYoLP0PNRIRo8OybP2s1ReZFi7jFj500MDF99AHM
+  webhook-secret: whsec_uXadG91eQH6KrNfDRXpCumeZqJBF99FT
