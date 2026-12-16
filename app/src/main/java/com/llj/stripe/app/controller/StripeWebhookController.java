@@ -1,6 +1,6 @@
-package com.llj.newjdk.app.controller;
+package com.llj.stripe.app.controller;
 
-import com.llj.newjdk.app.config.StripeConfig;
+import com.llj.stripe.app.config.StripeConfig;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;

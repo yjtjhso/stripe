@@ -1,12 +1,20 @@
+server:
+  port: 9201
+
 spring:
   application:
     name: stripe
 
   datasource:
-    url: jdbc:postgresql://neondb_owner:npg_eBZ2mE3AaxHD@ep-green-band-bixhjd72.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-    driver-class-name: org.postgresql.Driver
+#    url: jdbc:postgresql://neondb_owner:npg_eBZ2mE3AaxHD@ep-green-band-bixhjd72.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+#    driver-class-name: org.postgresql.Driver
 #    username: neondb_owner
 #    password: npg_eBZ2mE3AaxHD
+
+    url: jdbc:mysql://localhost:3306/dev
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: yjtjhso
     hikari:
       # 给连接池更长的等待时间，容纳 Neon 冷启动
       connection-timeout: 30000
@@ -16,9 +24,6 @@ spring:
       idle-timeout: 30000
       # 连接最大存活时间设短一些，避免长期持有已失效的连接
       max-lifetime: 1800000
-
-server:
-  port: 9200
 
 
 stripe:

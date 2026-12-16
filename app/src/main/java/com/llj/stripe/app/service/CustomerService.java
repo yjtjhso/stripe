@@ -1,10 +1,10 @@
-package com.llj.newjdk.app.service;
+package com.llj.stripe.app.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.spring.repository.CrudRepository;
-import com.llj.newjdk.app.config.StripeConfig;
-import com.llj.newjdk.app.dto.Customer;
-import com.llj.newjdk.app.mapper.CustomerMapper;
+import com.llj.stripe.app.config.StripeConfig;
+import com.llj.stripe.app.dto.Customer;
+import com.llj.stripe.app.mapper.CustomerMapper;
 import com.stripe.StripeClient;
 import com.stripe.exception.StripeException;
 import com.stripe.model.checkout.Session;
@@ -22,11 +22,7 @@ import java.util.UUID;
 @Slf4j
 public class CustomerService extends CrudRepository<CustomerMapper, Customer> {
     @Autowired
-    private StripeConfig stripeConfig;
-
-    private StripeClient client() {
-        return StripeClient.builder().setApiKey(stripeConfig.getApiKey()).setConnectTimeout(30000).setReadTimeout(5000).build();
-    }
+    private StripeClient stripeClient;
 
     public List<Customer> queryAll(){
         QueryWrapper<Customer> queryWrapper = new QueryWrapper();
@@ -38,12 +34,12 @@ public class CustomerService extends CrudRepository<CustomerMapper, Customer> {
      * @return
      */
     public com.stripe.model.Customer create(@RequestBody Customer customer) throws StripeException {
-        customer.setUserId(UUID.randomUUID().toString().substring(0,32));
+        customer.setId(UUID.randomUUID().toString().substring(0,32));
         this.save(customer);
         log.info("start to create, save success={}", customer);
         CustomerCreateParams customerCreateParams = CustomerCreateParams.builder().setEmail(customer.getEmail()).setName(customer.getName())
-                .putMetadata("user_id", customer.getUserId()).build();
-        return client().customers().create(customerCreateParams);
+                .putMetadata("user_id", customer.getId()).build();
+        return stripeClient.customers().create(customerCreateParams);
     }
 
     /** 5. 创建 Checkout 会话，返回的 url 交给前端跳转，卡号不经过你的服务器 */
@@ -59,6 +55,6 @@ public class CustomerService extends CrudRepository<CustomerMapper, Customer> {
                 .setSuccessUrl(successUrl + "?session_id={CHECKOUT_SESSION_ID}")
                 .setCancelUrl(cancelUrl)
                 .build();
-        return client().checkout().sessions().create(params);
+        return stripeClient.checkout().sessions().create(params);
     }
 }

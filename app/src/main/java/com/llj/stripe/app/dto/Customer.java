@@ -1,4 +1,4 @@
-package com.llj.newjdk.app.dto;
+package com.llj.stripe.app.dto;
 
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -9,7 +9,7 @@ import lombok.Data;
 @TableName("t_customer")
 public class Customer {
     @TableId
-    private String userId;
+    private String id;
 
     @TableField
     private String name;

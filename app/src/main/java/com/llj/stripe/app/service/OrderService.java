@@ -1,9 +1,8 @@
-package com.llj.newjdk.app.service;
+package com.llj.stripe.app.service;
 
 import com.baomidou.mybatisplus.spring.repository.CrudRepository;
-import com.llj.newjdk.app.config.StripeConfig;
-import com.llj.newjdk.app.dto.Order;
-import com.llj.newjdk.app.mapper.OrderMapper;
+import com.llj.stripe.app.dto.Order;
+import com.llj.stripe.app.mapper.OrderMapper;
 import com.stripe.StripeClient;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
@@ -18,10 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @Service
 public class OrderService extends CrudRepository<OrderMapper, Order> {
     @Autowired
-    private StripeConfig stripeConfig;
-    private StripeClient client() {
-        return StripeClient.builder().setApiKey(stripeConfig.getApiKey()).setConnectTimeout(30000).setReadTimeout(5000).build();
-    }
+    private StripeClient stripeClient;
 
     /**
      * 2. 创建 PaymentIntent。
@@ -34,24 +30,24 @@ public class OrderService extends CrudRepository<OrderMapper, Order> {
                 .setAmount(order.getAmount())
                 .setCurrency(order.getCurrency())
                 .setCustomer(order.getCustomerId())
-                .setDescription("Order #" + order.getOrderId())
+                .setDescription("Order #" + order.getId())
                 .setAutomaticPaymentMethods(
                         PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
                                 .setEnabled(true)
                                 .build())
-                .putMetadata("order_id", order.getOrderId())
+                .putMetadata("order_id", order.getId())
                 .build();
 
         // 幂等键：同一笔订单重试时传同一个值，Stripe 返回首次结果，不会重复建单或重复扣款
         RequestOptions options = RequestOptions.builder()
-                .setIdempotencyKey("order-" + order.getOrderId())
+                .setIdempotencyKey("order-" + order.getId())
                 .build();
 
-        return client().paymentIntents().create(params, options);
+        return stripeClient.paymentIntents().create(params, options);
     }
     /** 3. 按 ID 查询，确认 status 是否 succeeded */
     public PaymentIntent retrievePaymentIntent(String paymentIntentId) throws StripeException {
-        return client().paymentIntents().retrieve(paymentIntentId);
+        return stripeClient.paymentIntents().retrieve(paymentIntentId);
     }
 
     /** 4. 退款：传 amount 为部分退款，不传则全额退款 */
@@ -61,6 +57,6 @@ public class OrderService extends CrudRepository<OrderMapper, Order> {
         if (amount != null) {
             builder.setAmount(amount);
         }
-        return client().refunds().create(builder.build());
+        return stripeClient.refunds().create(builder.build());
     }
 }

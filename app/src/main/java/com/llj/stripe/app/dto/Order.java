@@ -1,4 +1,4 @@
-package com.llj.newjdk.app.dto;
+package com.llj.stripe.app.dto;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
@@ -9,12 +9,13 @@ import lombok.Data;
 @Data
 @TableName("t_order")
 public class Order {
-    @TableField("order_id")
     @TableId(type= IdType.INPUT)
-    private String orderId;
+    private String id;
 
+    @TableField
     private long amount;
 
+    @TableField
     private String currency;
 
     @TableField("customer_id")

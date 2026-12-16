@@ -1,7 +1,7 @@
-package com.llj.newjdk.app.mapper;
+package com.llj.stripe.app.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.llj.newjdk.app.dto.Customer;
+import com.llj.stripe.app.dto.Customer;
 import org.springframework.stereotype.Repository;
 
 @Repository
