@@ -11,7 +11,7 @@
     <modules>
         <module>app</module>
         <module>api</module>
-        <module>dependencies</module>
+        <module>dependences</module>
         <module>parent</module>
     </modules>
 </project>
