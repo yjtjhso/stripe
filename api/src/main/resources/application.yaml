@@ -4,6 +4,3 @@ spring:
 
 server:
   port: 9201
-
-stripe:
-  webhook-secret: whsec_uXadG91eQH6KrNfDRXpCumeZqJBF99FT
