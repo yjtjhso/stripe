@@ -27,13 +27,13 @@
                 <!-- 单个文件最大 100MB -->
                 <SizeBasedTriggeringPolicy size="100 MB"/>
             </Policies>
-            <!-- 最多保留30天的日志 -->
+            <!-- 最多保留3天的日志 -->
             <DefaultRolloverStrategy max="3"/>
         </RollingFile>
 
         <!-- 2.3 异步包装器 (高性能核心) -->
         <!-- 将 RollingFile 包装为异步，bufferSize 默认为 1024，可根据内存调整 -->
-        <Async name="AsyncRollingFile" bufferSize="2048" includeLocation="false">
+        <Async name="AsyncRollingFile" bufferSize="1024" includeLocation="false">
             <AppenderRef ref="RollingFile"/>
         </Async>
     </Appenders>

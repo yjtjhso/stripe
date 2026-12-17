@@ -1,5 +1,6 @@
 server:
-  port: 9200
+  port: ${PORT:9200}
+  address: 0.0.0.0
 
 spring:
   application:
@@ -16,12 +17,14 @@ spring:
       # 连接空闲 5 分钟后回收（与 Neon 挂起时间大致对齐）
       idle-timeout: 30000
       # 连接最大存活时间设短一些，避免长期持有已失效的连接
-      max-lifetime: 1800000
+      max-lifetime: 1800
 
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
 
+logging:
+  config: classpath:log4j2-${spring.profiles.active}.xml
 
 stripe:
   api-key: sk_test_51UmPbNBONI6Ikdc1SrXohvTxlUWnDfTesgXxK90hVktDVGRNYKv6yNuyuNeYoLP0PNRIRo8OybP2s1ReZFi7jFj500MDF99AHM

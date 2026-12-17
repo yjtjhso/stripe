@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- monitorInterval: 每隔30秒自动检测配置文件变化，实现热加载 -->
+<Configuration status="WARN" monitorInterval="30">
+
+    <!-- 1. 定义全局变量 -->
+    <Properties>
+        <!-- 日志格式：时间 [线程] 级别 类名:行号 - 消息 -->
+        <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} [%t] %-5level %c{36}:%L - %msg%n</Property>
+    </Properties>
+
+    <!-- 2. 定义输出目的地 (Appenders) -->
+    <Appenders>
+        <!-- 2.1 控制台输出 -->
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${LOG_PATTERN}"/>
+        </Console>
+    </Appenders>
+
+    <!-- 3. 定义 Logger 关联 -->
+    <Loggers>
+        <!-- 根日志级别 -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+        </Root>
+
+        <!-- 针对特定包调整级别 -->
+        <Logger name="com.llj.stripe.app" level="DEBUG" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+
+        <!-- 抑制第三方框架过多日志 -->
+        <Logger name="org.springframework" level="WARN"/>
+        <Logger name="org.apache" level="WARN"/>
+        <Logger name="com.baomidou" level="INFO"/>
+    </Loggers>
+</Configuration>
