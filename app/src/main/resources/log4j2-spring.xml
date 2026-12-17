@@ -48,8 +48,9 @@
         </Root>
 
         <!-- 针对特定包调整级别 -->
-        <Logger name="com.llj.newjdk.stripe" level="DEBUG" additivity="false">
+        <Logger name="com.llj.stripe.app" level="DEBUG" additivity="false">
             <AppenderRef ref="AsyncRollingFile"/>
+            <AppenderRef ref="Console"/>
         </Logger>
 
         <!-- 抑制第三方框架过多日志 -->
