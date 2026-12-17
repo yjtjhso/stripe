@@ -1,64 +1,70 @@
 package com.llj.stripe.app.controller;
 
-import com.llj.stripe.app.dto.Customer;
-import com.llj.stripe.app.dto.Order;
-import com.llj.stripe.app.service.CustomerService;
-import com.llj.stripe.app.service.OrderService;
-import com.stripe.exception.StripeException;
+import com.llj.stripe.app.config.StripeConfig;
+import com.stripe.exception.SignatureVerificationException;
+import com.stripe.model.Event;
 import com.stripe.model.PaymentIntent;
-import com.stripe.model.Refund;
-import com.stripe.model.checkout.Session;
-import com.stripe.param.RefundCreateParams;
+import com.stripe.net.Webhook;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("stripe")
+@Slf4j
 public class StripeController {
 
     @Autowired
-    private CustomerService customerService;
-    @Autowired
-    private OrderService orderService;
+    private StripeConfig stripeConfig;
 
-    /**
-     * 1. 创建客户，返回 cus_ 开头 ID，建议和自己库里的 userId 建立映射
-     *
-     * @return
-     */
-    public com.stripe.model.Customer create(@RequestBody Customer customer) throws StripeException {
-        return customerService.create(customer);
-    }
-    /**
-     * 2. 创建 PaymentIntent。
-     * amount 是最小货币单位的整数：美元 20.00 要传 2000，传成 20 就是 0.2 美元。
-     * 用 automatic_payment_methods 让 Stripe 自己决定可用支付方式，不要再手写支付方式列表。
-     */
-//    @RequestMapping
-    public PaymentIntent createPaymentIntent(@RequestBody Order order) throws StripeException {
-        return orderService.createPaymentIntent(order);
-    }
-    /** 3. 按 ID 查询，确认 status 是否 succeeded */
-    public PaymentIntent retrievePaymentIntent(String paymentIntentId) throws StripeException {
-        return orderService.retrievePaymentIntent(paymentIntentId);
-    }
-
-    /** 4. 退款：传 amount 为部分退款，不传则全额退款 */
-    public Refund refund(String paymentIntentId, Long amount) throws StripeException {
-        RefundCreateParams.Builder builder = RefundCreateParams.builder()
-                .setPaymentIntent(paymentIntentId);
-        if (amount != null) {
-            builder.setAmount(amount);
+    @PostMapping("webhooks")
+    public ResponseEntity webhooks(@RequestBody String rawBody,
+                                   @RequestHeader("Stripe-Signature") String sigHeader) {
+        Event event;
+        try {
+            // rawBody 必须是未反序列化的原文，用对象重新拼 JSON 一定验签失败
+            event = Webhook.constructEvent(rawBody, sigHeader, stripeConfig.getWebhookSecret());
+        } catch (SignatureVerificationException e) {
+            return ResponseEntity.badRequest().body("invalid signature");
         }
-        return orderService.refund(paymentIntentId, amount);
+        log.info("webhooks -> 事件类型:{}", event.getType());
+        switch (event.getType()) {
+            case "checkout.session.completed":
+            case "invoice.paid": {
+                // 强类型取对象：SDK 已经从 JSON 里解析成 PaymentIntent
+                PaymentIntent intent = getPaymentIntent(event);
+                // 按 event.getId() 做幂等去重后，再开通权限、写订单
+                log.info("PaymentIntent -> {}", intent);
+                break;
+            }
+            case "invoice.payment_failed":
+            case "customer.subscription.deleted":
+                log.info("failed/cancel: {}", event.getId());
+                break;
+
+            case "payment_intent.succeeded":
+                PaymentIntent intent = getPaymentIntent(event);
+                if (intent != null) {
+                    System.out.println("支付成功: " + intent.getId());
+                    // TODO: 更新你系统里的订单状态
+                }
+                break;
+            case "account.updated":
+                // TODO: 商家 KYC 状态更新
+                break;
+
+            default:
+                break;
+        }
+        return ResponseEntity.ok("ok");
     }
 
-    /** 5. 创建 Checkout 会话，返回的 url 交给前端跳转，卡号不经过你的服务器 */
-    public Session createCheckoutSession(String priceId, String customerId,
-                                         String successUrl, String cancelUrl) throws StripeException {
-        return customerService.createCheckoutSession(priceId, customerId, successUrl, cancelUrl);
+    private PaymentIntent getPaymentIntent(Event event) {
+        return (PaymentIntent) event.getDataObjectDeserializer()
+                .getObject()
+                .orElse(null);
     }
+
 
 }

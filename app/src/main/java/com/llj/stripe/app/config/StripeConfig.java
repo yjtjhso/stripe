@@ -20,6 +20,6 @@ public class StripeConfig {
 
     @Bean
     public StripeClient stripeClient(@Value("${stripe.api-key}") String apiKey) {
-        return StripeClient.builder().setApiKey(apiKey).setConnectTimeout(3000).setReadTimeout(5000).build();
+        return StripeClient.builder().setApiKey(apiKey).setConnectTimeout(30000).setReadTimeout(5000).build();
     }
 }

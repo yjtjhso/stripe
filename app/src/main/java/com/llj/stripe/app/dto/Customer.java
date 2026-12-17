@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
+
 @Data
 @TableName("t_customer")
-public class Customer {
+public class Customer implements Serializable {
     @TableId
     private String id;
 
@@ -16,4 +18,7 @@ public class Customer {
 
     @TableField
     private String email;
+
+    @TableField
+    private String custId;
 }

@@ -6,11 +6,16 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.io.Serializable;
+
 @Data
 @TableName("t_order")
-public class Order {
+public class Order implements Serializable {
     @TableId(type= IdType.INPUT)
     private String id;
+
+    @TableField
+    private String orderId;
 
     @TableField
     private long amount;
@@ -18,6 +23,12 @@ public class Order {
     @TableField
     private String currency;
 
-    @TableField("customer_id")
+    @TableField
     private String customerId;
+
+    @TableField
+    private String merchantAccountId;
+
+    @TableField
+    private long feeAmount;
 }

@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://neondb_owner:npg_eBZ2mE3AaxHD@ep-green-band-bixhjd72.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+    driver-class-name: org.postgresql.Driver
+#    username: neondb_owner
+#    password: npg_eBZ2mE3AaxHD

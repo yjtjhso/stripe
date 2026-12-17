@@ -13,6 +13,7 @@ import com.stripe.param.checkout.SessionCreateParams;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@Transactional(rollbackFor = Exception.class)
 public class CustomerService extends CrudRepository<CustomerMapper, Customer> {
     @Autowired
     private StripeClient stripeClient;
@@ -34,12 +36,15 @@ public class CustomerService extends CrudRepository<CustomerMapper, Customer> {
      * @return
      */
     public com.stripe.model.Customer create(@RequestBody Customer customer) throws StripeException {
-        customer.setId(UUID.randomUUID().toString().substring(0,32));
-        this.save(customer);
-        log.info("start to create, save success={}", customer);
+        customer.setId(UUID.randomUUID().toString().replaceAll("-", "").substring(0,32));
+        log.info("start to create, customer={}", customer);
         CustomerCreateParams customerCreateParams = CustomerCreateParams.builder().setEmail(customer.getEmail()).setName(customer.getName())
                 .putMetadata("user_id", customer.getId()).build();
-        return stripeClient.customers().create(customerCreateParams);
+        var cust = stripeClient.customers().create(customerCreateParams);
+        customer.setCustId(cust.getId());
+        this.save(customer);
+        log.info("success to create, stripe customer={}", cust);
+        return cust;
     }
 
     /** 5. 创建 Checkout 会话，返回的 url 交给前端跳转，卡号不经过你的服务器 */
