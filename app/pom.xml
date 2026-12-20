@@ -13,12 +13,8 @@
     <dependencies>
         <!--<dependency>
             <groupId>com.alibaba.cloud</groupId>
-            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
-        </dependency>-->
-        <dependency>
-            <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
-        </dependency>
+        </dependency>-->
         <!-- Spring Boot Web 依赖 (父工程已经管了版本，这里直接写 GAV 即可) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

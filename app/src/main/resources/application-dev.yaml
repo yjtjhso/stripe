@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:mysql://llj.com:3306/dev?useSSL=false&serverTimezone=Asia/Shanghai
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: yjtjhso
