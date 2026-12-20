@@ -1,6 +1,0 @@
-spring:
-  application:
-    name: api
-
-server:
-  port: 9201

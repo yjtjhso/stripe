@@ -9,7 +9,7 @@
     <packaging>pom</packaging>
 
     <properties>
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.0.0</spring-boot.version>
         <spring-cloud.version>2025.1.0</spring-cloud.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
         <sentinel-datasource-nacos.version>1.8.9</sentinel-datasource-nacos.version>
